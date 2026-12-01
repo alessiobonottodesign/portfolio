@@ -9,7 +9,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- Scripts and styles are allowed only by their hash (no unsafe-inline). Images and video come from this same site; only the flipbook/video embed hosts are allowed as frames.
      "file:" only matters when you open the page straight from disk for a local preview. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hFTESw1Oi8nqiD0Y18YMZjzWZpQp0ej/Ncgpdt8socE='; style-src 'sha256-GB67Lu1UDIr3jCvxfy9oUosLbMJcGKUNJfg9Ij1DNZc='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M9nB3M2oxgTfCoEtGfQkyAjGgrRp5xMZEbtGpG6zsj8='; style-src 'sha256-K5n2L3rtMlVMJdRjPfiqjNkGdgoHPpI4jxe9qEYnMOI='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
 <title>Alessio Bonotto, Visual Designer</title>
 <meta name="description" content="Alessio Bonotto is a visual designer working across graphic, editorial and digital design, with an interest in photography, visual culture and experimentation.">
 <meta property="og:type" content="website">
@@ -381,6 +381,46 @@ footer nav a:hover{background:none;color:var(--fg)}
 #lbcur svg{width:100%;height:100%;display:block}
 #lbcur.l svg{transform:scaleX(-1)}
 
+/* ---------- Header: mobile height, transparent over the home image ---------- */
+.menu-btn{display:none;font:inherit;color:inherit;background:transparent;cursor:pointer}
+@media (max-width:800px){
+  header{padding:max(22px,env(safe-area-inset-top)) var(--pr) 22px var(--pl);gap:12px 16px;min-height:76px}
+  header .brand{font-size:26px}
+  .menu-btn{display:inline-block;padding:9px 18px;font-size:14px}
+  header nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;flex-wrap:nowrap;gap:0;
+    padding:6px var(--pr) 18px var(--pl);background:var(--bg);border-bottom:var(--line)}
+  header.open nav{display:flex;animation:lbf .2s ease both}
+  header nav a{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border:0;border-top:1px solid var(--ln);border-radius:0;
+    background:transparent;color:var(--muted);font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+  header nav a:first-child{border-top:0}
+  header nav a:hover,header nav a:active{background:transparent;color:var(--fg)}
+  header nav a[aria-current="page"]{background:transparent;color:var(--fg)}
+  header nav a[aria-current="page"]::after{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+  header.open,header.open.clear,.on-home header.open,.on-home header.open.clear{--fg:#f2f2ef;color:#f2f2ef;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+header.open .menu-btn{background:var(--fg);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){header.open nav{animation:none}}
+.on-home main{margin-top:calc(-1*var(--hh,84px))}
+.on-home .intro{padding-top:calc(clamp(24px,3vw,44px) + var(--hh,84px));min-height:max(520px,100svh)}
+@media (max-width:800px){.on-home .intro{min-height:100svh}}
+.on-home header{--fg:#fff;color:#fff;background:rgba(46,46,46,.55);border-bottom-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2)}
+header.clear,.on-home header.clear{--fg:#f2f2ef;color:#f2f2ef;background:transparent;border-bottom-color:rgba(255,255,255,.22);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- Project cover on mobile: more impact, nothing on the edge ---------- */
+@media (max-width:800px){
+  .hero h1{padding:0 max(24px,var(--pr)) max(44px,calc(env(safe-area-inset-bottom) + 28px)) max(24px,var(--pl));
+    font-size:clamp(38px,12.5vw,60px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+  .hero:not(.ph)::after{background:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0) 190px),linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.45) 48%,rgba(0,0,0,.12))}
+}
+
+/* ---------- Projects page: press feedback on touch screens (same effect as hover on desktop) ---------- */
+@media (hover:none){
+  .work:active .mw{border-radius:18px}
+  .work:active .mw .cover{transform:scale(1.04)}
+  .work:active .mw::after{opacity:1}
+  .work:active .mw .arr{opacity:1;transform:none}
+}
+
 /* ---------- Keyframes ---------- */
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
 @keyframes sw{to{transform:translateX(100%)}}
@@ -403,7 +443,8 @@ footer nav a:hover{background:none;color:var(--fg)}
 <a class="skip" href="#app">Skip to content</a>
 <header>
   <a href="#/" class="brand" aria-label="AB, Alessio Bonotto – home"><span aria-hidden="true">A</span><span class="bx" aria-hidden="true">lessio </span><span aria-hidden="true">B</span><span class="bx" aria-hidden="true">onotto</span></a>
-  <nav aria-label="Main navigation">
+  <button class="menu-btn btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main navigation">
     <a href="#/work" data-nav="work">Projects</a>
     <a href="#/about" data-nav="about">About</a>
     <a href="#/contatti" data-nav="contact">Contact</a>
@@ -1138,14 +1179,27 @@ lbs.addEventListener('click', e => showLb(cur + (side(e) === 'l' ? -1 : 1)));
 addEventListener('popstate', () => { if (!lb.hidden) { lbPushed = false; closeLb(true); } });
 
 /* ---------- Header: hides when scrolling down, returns when scrolling up ---------- */
+/* mobile menu (dropdown) */
+const MB = $('#menu-btn');
+const setMenu = o => { HD.classList.toggle('open', o); MB.setAttribute('aria-expanded', String(o)); MB.textContent = o ? 'Close' : 'Menu'; };
+MB.addEventListener('click', () => setMenu(!HD.classList.contains('open')));
+$$('nav a', HD).forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && HD.classList.contains('open')) { setMenu(false); MB.focus(); } });
+document.addEventListener('click', e => { if (HD.classList.contains('open') && !HD.contains(e.target)) setMenu(false); });
+matchMedia('(min-width:801px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 let lastY = 0, hh = 84, ticking = false;
 const measure = () => { hh = HD.offsetHeight; document.documentElement.style.setProperty('--hh', hh + 'px'); };
+/* at the very top the header is fully transparent (the line stays); once scrolled it becomes translucent with blur */
+const setClear = (y = Math.max(0, scrollY)) => {
+  HD.classList.toggle('clear', y <= 10 && !document.body.classList.contains('on-project') && !document.body.classList.contains('on-home'));
+};
 const onScroll = () => {
   ticking = false;
   const y = Math.max(0, scrollY), d = y - lastY;
   HD.classList.toggle('scrolled', y > 10);
+  setClear(y);
   if (y <= 10 || d < -6) HD.classList.remove('hide');
-  else if (d > 6 && y > hh) HD.classList.add('hide');
+  else if (d > 6 && y > hh) { HD.classList.add('hide'); setMenu(false); }
   lastY = y;
 };
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -1212,7 +1266,9 @@ function route() {
   const pr = view === 'project' ? PROJECTS[n] : null;
   setMeta((pr ? pr.title + ' | ' : TITLES[view]) + BRAND, pr ? clip(`${pr.title}, ${pr.cat} (${pr.year}). ${pr.text}`, 158) : META[view]);
   document.body.classList.toggle('on-project', view === 'project');
+  document.body.classList.toggle('on-home', view === 'home');
   HD.classList.remove('hide');
+  setMenu(false);
 
   CTA_EL.hidden = view === 'privacy';
   const c = CTA_TEXT[CTA_FOR[view]];
@@ -1225,12 +1281,15 @@ function route() {
   if (c.b) { alt2.textContent = c.b; alt2.href = c.bu; }
 
   scrollTo({ top: userNav ? 0 : (scrollMemo.get(key) || 0), left: 0, behavior: 'instant' });
+  setClear();
   lastKey = key; userNav = false;
   if (booted) app.focus({ preventScroll: true });
   booted = true;
 }
 
 /* ---------- Boot ---------- */
+/* lets iOS apply :active (press) styles */
+document.addEventListener('touchstart', () => {}, { passive: true });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 $$('[data-mail]').forEach(a => { a.href = 'mailto:' + MAIL(); a.textContent = MAIL(); });
 $('#y').textContent = new Date().getFullYear();
