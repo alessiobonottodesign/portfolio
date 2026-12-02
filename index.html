@@ -9,7 +9,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- Scripts and styles are allowed only by their hash (no unsafe-inline). Images and video come from this same site; only the flipbook/video embed hosts are allowed as frames.
      "file:" only matters when you open the page straight from disk for a local preview. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M9nB3M2oxgTfCoEtGfQkyAjGgrRp5xMZEbtGpG6zsj8='; style-src 'sha256-K5n2L3rtMlVMJdRjPfiqjNkGdgoHPpI4jxe9qEYnMOI='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J5vjOopCX3QHOmzLqz5nxl6Tbyis55z27cr7juqp1C0='; style-src 'sha256-ZuKyVs18ZdMRggvaoIE6s8BPUKZJ5jdm+tXcUMuAZOQ='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
 <title>Alessio Bonotto, Visual Designer</title>
 <meta name="description" content="Alessio Bonotto is a visual designer working across graphic, editorial and digital design, with an interest in photography, visual culture and experimentation.">
 <meta property="og:type" content="website">
@@ -372,8 +372,8 @@ footer nav a:hover{background:none;color:var(--fg)}
 }
 @media (hover:none){.lb-btn:hover{opacity:1}}
 @media (max-width:800px){
-  .lb-stage{padding:0 var(--pad) 76px}
-  .lb-nav{top:auto;bottom:var(--pad);transform:none}
+  .lb-nav{display:none}
+  .lb-stage{padding:0 var(--pad) max(var(--pad),env(safe-area-inset-bottom))}
 }
 /* custom arrow cursor, adapts to the colour underneath */
 #lbcur{position:fixed;left:-18px;top:-18px;width:36px;height:36px;z-index:30;pointer-events:none;mix-blend-mode:difference;color:#fff}
@@ -384,11 +384,15 @@ footer nav a:hover{background:none;color:var(--fg)}
 /* ---------- Header: mobile height, transparent over the home image ---------- */
 .menu-btn{display:none;font:inherit;color:inherit;background:transparent;cursor:pointer}
 @media (max-width:800px){
-  header{padding:max(22px,env(safe-area-inset-top)) var(--pr) 22px var(--pl);gap:12px 16px;min-height:76px}
+  header{padding:max(16px,env(safe-area-inset-top)) var(--pr) 16px var(--pl);gap:12px 16px;min-height:76px;align-items:center}
   header .brand{font-size:26px}
-  .menu-btn{display:inline-block;padding:9px 18px;font-size:14px}
-  header nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;flex-wrap:nowrap;gap:0;
-    padding:6px var(--pr) 18px var(--pl);background:var(--bg);border-bottom:var(--line)}
+  /* one size for every button on mobile */
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;font-size:15px;line-height:1}
+  .menu-btn{display:inline-flex}
+  header .brand,header .menu-btn{position:relative;z-index:2}
+  header nav{display:none;position:absolute;left:0;right:0;top:0;z-index:1;flex-direction:column;flex-wrap:nowrap;gap:0;
+    padding:calc(var(--hh,76px) + 4px) var(--pr) 18px var(--pl);background:rgba(46,46,46,.55);
+    -webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.22)}
   header.open nav{display:flex;animation:lbf .2s ease both}
   header nav a{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border:0;border-top:1px solid var(--ln);border-radius:0;
     background:transparent;color:var(--muted);font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
@@ -396,9 +400,14 @@ footer nav a:hover{background:none;color:var(--fg)}
   header nav a:hover,header nav a:active{background:transparent;color:var(--fg)}
   header nav a[aria-current="page"]{background:transparent;color:var(--fg)}
   header nav a[aria-current="page"]::after{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-  header.open,header.open.clear,.on-home header.open,.on-home header.open.clear{--fg:#f2f2ef;color:#f2f2ef;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* open menu: the blurred panel replaces the bar background (nested backdrop filters would cancel each other) */
+  header.open,header.open.clear,.on-home header.open,.on-home header.open.clear,.on-project header.open{--fg:#f2f2ef;color:#f2f2ef;background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-header.open .menu-btn{background:var(--fg);color:var(--bg)}
+.mb-x{display:none}
+header.open .mb-t{display:none}
+header.open .mb-x{display:block}
+header.open .menu-btn{width:44px;padding:0;margin-right:-11px;border-color:transparent;background:transparent;color:var(--fg)}
+
 @media (prefers-reduced-motion:reduce){header.open nav{animation:none}}
 .on-home main{margin-top:calc(-1*var(--hh,84px))}
 .on-home .intro{padding-top:calc(clamp(24px,3vw,44px) + var(--hh,84px));min-height:max(520px,100svh)}
@@ -415,10 +424,10 @@ header.clear,.on-home header.clear{--fg:#f2f2ef;color:#f2f2ef;background:transpa
 
 /* ---------- Projects page: press feedback on touch screens (same effect as hover on desktop) ---------- */
 @media (hover:none){
-  .work:active .mw{border-radius:18px}
-  .work:active .mw .cover{transform:scale(1.04)}
-  .work:active .mw::after{opacity:1}
-  .work:active .mw .arr{opacity:1;transform:none}
+  .work.on .mw,.work.press .mw,.work:active .mw{border-radius:18px}
+  .work.on .mw .cover,.work.press .mw .cover,.work:active .mw .cover{transform:scale(1.04)}
+  .work.on .mw::after,.work.press .mw::after,.work:active .mw::after{opacity:1}
+  .work.on .mw .arr,.work.press .mw .arr,.work:active .mw .arr{opacity:1;transform:none}
 }
 
 /* ---------- Keyframes ---------- */
@@ -443,7 +452,7 @@ header.clear,.on-home header.clear{--fg:#f2f2ef;color:#f2f2ef;background:transpa
 <a class="skip" href="#app">Skip to content</a>
 <header>
   <a href="#/" class="brand" aria-label="AB, Alessio Bonotto – home"><span aria-hidden="true">A</span><span class="bx" aria-hidden="true">lessio </span><span aria-hidden="true">B</span><span class="bx" aria-hidden="true">onotto</span></a>
-  <button class="menu-btn btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <button class="menu-btn btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="mb-t">Menu</span><svg class="mb-x" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19"/></svg></button>
   <nav id="nav" aria-label="Main navigation">
     <a href="#/work" data-nav="work">Projects</a>
     <a href="#/about" data-nav="about">About</a>
@@ -712,6 +721,7 @@ function watchVideos(root) {
 /* Stops downloads and frees decoders when leaving a page */
 function releaseMedia() {
   stopCovers();
+  stopTouchCovers();
   if (io) { io.disconnect(); io = null; }
   $$('video', app).forEach(v => {
     v.pause(); v.removeAttribute('src');
@@ -819,6 +829,24 @@ function coverHTML(p, first) {
    Paused when off screen or when the tab is hidden; off with reduced motion or data saver. */
 const COVER_MS = Math.max(2000, Number(SITE.coverInterval) || 4500);
 let coverIO = null, coverCtl = [];
+/* Touch screens: the cover under the middle of the screen (while scrolling) or under the finger gets the same effect as hover on desktop */
+let touchIO = null;
+function stopTouchCovers() { if (touchIO) { touchIO.disconnect(); touchIO = null; } }
+function touchCovers(root) {
+  if (!matchMedia('(hover:none)').matches) return;
+  const works = $$('.work', root);
+  if (!works.length) return;
+  if (!still() && 'IntersectionObserver' in window) {
+    touchIO = new IntersectionObserver(es => es.forEach(({ target, isIntersecting }) => target.classList.toggle('on', isIntersecting)),
+      { rootMargin: '-49% 0px -49% 0px' });
+    works.forEach(w => touchIO.observe(w));
+  }
+  works.forEach(w => {
+    let t;
+    w.addEventListener('pointerdown', () => { clearTimeout(t); w.classList.add('press'); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => w.addEventListener(n, () => { clearTimeout(t); t = setTimeout(() => w.classList.remove('press'), 450); }));
+  });
+}
 function stopCovers() {
   coverCtl.forEach(c => c.stop());
   coverCtl = [];
@@ -1181,7 +1209,7 @@ addEventListener('popstate', () => { if (!lb.hidden) { lbPushed = false; closeLb
 /* ---------- Header: hides when scrolling down, returns when scrolling up ---------- */
 /* mobile menu (dropdown) */
 const MB = $('#menu-btn');
-const setMenu = o => { HD.classList.toggle('open', o); MB.setAttribute('aria-expanded', String(o)); MB.textContent = o ? 'Close' : 'Menu'; };
+const setMenu = o => { HD.classList.toggle('open', o); MB.setAttribute('aria-expanded', String(o)); if (o) MB.setAttribute('aria-label', 'Close menu'); else MB.removeAttribute('aria-label'); };
 MB.addEventListener('click', () => setMenu(!HD.classList.contains('open')));
 $$('nav a', HD).forEach(a => a.addEventListener('click', () => setMenu(false)));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && HD.classList.contains('open')) { setMenu(false); MB.focus(); } });
@@ -1258,6 +1286,7 @@ function route() {
   applyVars(app);
   watchVideos(app);
   startCovers(app);
+  touchCovers(app);
   app.classList.remove('in'); void app.offsetWidth; app.classList.add('in');
 
   $$('[data-nav]').forEach(a => a.removeAttribute('aria-current'));
