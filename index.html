@@ -9,7 +9,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- Scripts and styles are allowed only by their hash (no unsafe-inline). Images and video come from this same site; only the flipbook/video embed hosts are allowed as frames.
      "file:" only matters when you open the page straight from disk for a local preview. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VidUC4Qtube73zLDiXr6SiX/lQBmhcWXXDrZR4yBotk='; style-src 'sha256-Kg9imj5fd0Xp+upI5SXDwHQJFz5vTBiQMkBCoqvmAC4='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yZFb+qFqtu435QMwUnI/WKI7fEGvZd8b79NMkkNvmQM='; style-src 'sha256-uU2HXvGBCXuHN0Ds9WonRfZkbfuJMUnlrb426c3WKcY='; img-src 'self' data: file:; font-src data:; media-src 'self' file:; connect-src 'self'; frame-src https://heyzine.com https://issuu.com https://e.issuu.com https://www.flipsnack.com https://online.fliphtml5.com https://player.vimeo.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
 <title>Alessio Bonotto, Visual Designer</title>
 <meta name="description" content="Alessio Bonotto is a visual designer working across graphic, editorial and digital design, with an interest in photography, visual culture and experimentation.">
 <meta property="og:type" content="website">
@@ -184,6 +184,8 @@ nav{display:flex;flex-wrap:wrap;gap:8px}
 }
 .hero-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
 .hero-media img,.hero-media video{width:100%;height:100%;object-fit:cover;display:block;animation:hz 1.6s var(--ease) both}
+.hero-media video.hv{opacity:0;transition:opacity .6s ease}
+.hero-media video.hv.rdy{opacity:1}
 .hero:not(.ph)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.38),rgba(0,0,0,0) 170px),linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,.3) 55%,rgba(0,0,0,.18))}
 .hero h1{position:relative;z-index:1;margin:0;max-width:100%;overflow-wrap:anywhere;padding:0 var(--pr) clamp(18px,2.5vw,36px) var(--pl);font-size:clamp(44px,10vw,160px);font-weight:500;line-height:.95;letter-spacing:-.045em;animation:ht .9s .15s var(--ease) both}
 .hero.ph h1{color:var(--fg)}
@@ -985,7 +987,7 @@ function project(i) {
   const hm = (p.heroMobile && mqNarrow.matches) ? String(p.heroMobile) : '';
   const heroMedia = hm
     ? (/\.mp4$/i.test(hm)
-        ? vidTag(hm, hi)
+        ? ((still() || saveData) ? vidTag(hm, hi) : vidTag(hm).replace('<video ', '<video class="hv" '))
         : `<img src="${esc(safe(hm))}" alt="" decoding="async" fetchpriority="high">`)
     : p.coverVideo
       ? vidTag(p.coverVideo, hi)
@@ -1159,6 +1161,13 @@ app.addEventListener('keydown', e => {
   const s = e.target.closest && e.target.closest('.shot[data-i]');
   if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(+s.dataset.i); }
 });
+/* Mobile hero video: shown only when its first frame is ready (no poster swap, so no jump) */
+app.addEventListener('loadeddata', e => {
+  const v = e.target;
+  if (v.tagName === 'VIDEO' && v.classList.contains('hv')) v.classList.add('rdy');
+}, true);
+new MutationObserver(() => $$('video.hv:not(.rdy)', app).forEach(v => { if (v.readyState >= 2) v.classList.add('rdy'); else setTimeout(() => v.classList.add('rdy'), 3000); }))
+  .observe(app, { childList: true });
 ['timeupdate', 'play', 'pause', 'loadedmetadata', 'durationchange'].forEach(n => app.addEventListener(n, e => {
   if (e.target.tagName !== 'VIDEO') return;
   const b = e.target.closest('.vid[data-tog]');
