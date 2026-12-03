@@ -508,6 +508,8 @@ header.clear,.on-home header.clear{--fg:#f2f2ef;color:#f2f2ef;background:transpa
        {texts:["...","..."]}                      two text columns
        {video:"x.mp4", ratio:"16/9", loop:true, w:70}   looping muted video, w = width in %
        {embed:"https://..."}                      flipbook (Heyzine, Issuu, Flipsnack, FlipHTML5, Vimeo, YouTube)
+   - Mobile hero (project page only, screens up to 800px): add  heroMobile:"projects/x/hero-mobile.jpg"  (or .mp4 for a video).
+     It replaces only the cover at the top of the project page, never the covers on the Projects page or the home hover.
    - Covers and previews are random: on the Projects page and on the home hover, each project picks among its cover video (if any),
      its cover photo and the photos listed in "coverSlides" (landscape photos work best: covers are 16:9).
      Order and timing change at every visit. Remove "coverSlides" from a project to keep a single cover.
@@ -609,7 +611,7 @@ const ALL_PROJECTS = [
    text:"We explored the Certosa di Venezia, a marginal and almost uninhabited island where isolation and abandonment are felt at every step. The artificial modification made by people is constant and evident."},
   {title:"Ronzio x CSO Morion", cat:"Magazine / Fanzine", year:"2025–26", client:"CSO Morion, Venice", role:"Editorial design",
    course:"Civic Communication Lab", with:"Lorenzo Casetta, Elisa Mizzoni, Diletta Terilli",
-   img:"projects/ronzio-cso-morion/cover.jpg",
+   img:"projects/ronzio-cso-morion/cover.jpg", heroMobile:"projects/ronzio-cso-morion/hero-mobile.jpg",
    coverSlides:["projects/ronzio-cso-morion/02.jpg","projects/ronzio-cso-morion/03.jpg","projects/ronzio-cso-morion/04.jpg","projects/ronzio-cso-morion/05.jpg","projects/ronzio-cso-morion/07.jpg","projects/ronzio-cso-morion/09.jpg"],
    blocks:[
     {imgs:["projects/ronzio-cso-morion/01.jpg"], alts:["Two covers of the magazine “Ronzio” with a red-toned photograph of a crowd with flags"], ratio:"16/9"},
@@ -623,7 +625,7 @@ const ALL_PROJECTS = [
    ],
    text:"A magazine conceived as a space for storytelling and self-representation of the Centro Sociale Morion in Venice. Each issue contains a fanzine, a tool historically tied to underground culture and independent movements."},
   {title:"La Montagna Contemporanea", cat:"Infographic / Poster", year:"2026", client:"Forte di Bard", role:"Infographic and poster design",
-   img:"projects/la-montagna-contemporanea/cover.jpg", coverVideo:"projects/la-montagna-contemporanea/cover.mp4", coverVideoMobile:"projects/la-montagna-contemporanea/cover-mobile.mp4",
+   img:"projects/la-montagna-contemporanea/cover.jpg", coverVideo:"projects/la-montagna-contemporanea/cover.mp4", heroMobile:"projects/la-montagna-contemporanea/hero-mobile.mp4",
    coverSlides:["projects/la-montagna-contemporanea/01.jpg","projects/la-montagna-contemporanea/02.jpg"],
    blocks:[
     {imgs:["projects/la-montagna-contemporanea/01.jpg","projects/la-montagna-contemporanea/02.jpg"], alts:["Infographic poster “La montagna contemporanea” with a timeline, data charts and a mountain peak","Second poster with explanatory text on glaciers, climate change and the Milano-Cortina Olympics"], ratio:"7/5"},
@@ -821,7 +823,7 @@ function coverHTML(p, first) {
   /* random order at every visit: the cover that is shown first is never always the same */
   const slides = shuffle(items).map((it, k) => {
     const on = k === 0, cls = on ? 'sl on' : 'sl', hid = on ? '' : ' aria-hidden="true"';
-    if (it.video) return `<div class="${cls}"${hid}>${vidTag((p.coverVideoMobile && mqNarrow.matches) ? p.coverVideoMobile : p.coverVideo, p.img && full(p.img) ? thumb(p.img) : p.img)}</div>`;
+    if (it.video) return `<div class="${cls}"${hid}>${vidTag(p.coverVideo, p.img && full(p.img) ? thumb(p.img) : p.img)}</div>`;
     const t = esc(safe(full(it.src) ? thumb(it.src) : it.src)), f = full(it.src) ? ` data-full="${esc(safe(it.src))}"` : '';
     return on
       ? `<div class="${cls}"><img src="${t}"${f} alt="${esc(p.title)}" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}></div>`
@@ -978,9 +980,15 @@ function project(i) {
   }).join('');
 
   const hi = p.hero || p.img;
-  const heroMedia = p.coverVideo
-    ? vidTag((p.coverVideoMobile && mqNarrow.matches) ? p.coverVideoMobile : p.coverVideo, hi)
-    : hi ? picSrc(hi, 'alt="" decoding="async" fetchpriority="high"') : 'Cover image, 16:9';
+  /* Mobile only, project page only: "heroMobile" (.mp4 video or image) replaces the hero; Projects list and home keep the normal cover */
+  const hm = (p.heroMobile && mqNarrow.matches) ? String(p.heroMobile) : '';
+  const heroMedia = hm
+    ? (/\.mp4$/i.test(hm)
+        ? vidTag(hm, hi)
+        : `<img src="${esc(safe(hm))}" alt="" decoding="async" fetchpriority="high">`)
+    : p.coverVideo
+      ? vidTag(p.coverVideo, hi)
+      : hi ? picSrc(hi, 'alt="" decoding="async" fetchpriority="high"') : 'Cover image, 16:9';
   const prev = PROJECTS[(i + count - 1) % count], next = PROJECTS[(i + 1) % count];
   app.innerHTML = `<article class="project">
     <div class="hero${hi ? '' : ' ph'}"><div class="hero-media">${heroMedia}</div><h1>${esc(p.title)}</h1></div>
